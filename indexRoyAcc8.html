@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoyAcc Retyping Test</title>
+<meta name="claude:search" content="An expo station by the student project RoyAcc, Group 19. Visitors play an accountant for 90 seconds: they match four lines of an invented foreign royalty statement with a company code list and book them by hand, then see their time per line and their errors. A second view shows who did what in the team. A spreadsheet-style statement, a plain booking form, a taped code list and a scoreboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Courier+Prime:wght@400;700&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout idea: an accountant's desk. A spreadsheet export, a plain booking form, and a printed code list taped next to the screen. Flat, square, few colours. Light theme by choice, to sit next to the printed posters. */
+:root{
+  color-scheme:light;
+  --desk:#E9EAEE; --paper:#FFFFFF; --text:#1B1C22; --muted:#5A5E6B; --rule:#C3C6CF; --cell:#F3F4F6;
+  --navy:#1D2146; --lilac:#C9CCF4; --indigo:#3A43C4; --orange:#EE7D31; --orange-ink:#A94A12;
+  --mark:#FFF1A6; --pen:#C5281C; --ok:#1C6B3F;
+  --f-head:"Sora","Avenir Next",system-ui,sans-serif;
+  --f-body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-sheet:Calibri,Carlito,"Segoe UI",Arial,sans-serif;
+  --f-type:"Courier Prime","Courier New",Courier,monospace;
+  --f-hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+html,body{background:var(--desk);color:var(--text)}
+body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-head);margin:0;line-height:1.12;letter-spacing:-.02em;text-wrap:balance;color:var(--navy)}
+p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(16px,3vw)}
+
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:10px}
+.brand{font:800 20px var(--f-head);letter-spacing:-.02em;text-decoration:none;color:#fff}
+.brand span{font-weight:600;color:var(--lilac)}
+nav{display:flex;gap:2px 18px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:6px 0;text-decoration:none;color:var(--lilac);font-weight:600;font-size:15px;border-bottom:2px solid transparent}
+nav a:hover{color:#fff}
+nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--orange)}
+nav a:focus-visible{outline-color:var(--orange)}
+
+main .wrap{padding-block:24px 48px;display:grid;gap:22px}
+.card{background:var(--paper);border:1px solid var(--rule)}
+.eyebrow{font-size:14px;font-weight:700;color:var(--indigo)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--navy);border-radius:4px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--navy)}
+.btn.primary{background:var(--orange);border-color:var(--orange-ink);color:var(--navy)}
+.btn.big{font-size:18px;padding:14px 26px}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* Opening */
+.hero{background:var(--navy);color:#fff;padding:34px 36px 36px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px 44px;align-items:center}
+.hero-copy{display:grid;gap:14px;justify-items:start}
+.hero .eyebrow{color:var(--lilac)}
+.hero h1{font-size:clamp(32px,4.8vw,56px);font-weight:800;color:#fff}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero .lead{font-size:18px;max-width:50ch;color:var(--lilac)}
+.hero .fine{font-size:14px;color:var(--lilac)}
+.hero .ours{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:0 28px;align-items:end;border-top:1px solid #454A78;padding:16px 0 20px}
+.hero .ours .oh{color:var(--lilac);font-weight:700;align-self:center}
+.hero .stat b{font:800 30px/1.1 var(--f-head);letter-spacing:-.02em;color:var(--orange);display:block}
+.hero .stat span{font-size:15px;color:var(--lilac)}
+.ours{border-left:3px solid var(--navy);padding:2px 0 2px 20px;display:grid;gap:10px}
+.ours .oh{font-weight:700;color:var(--navy)}
+.stat{display:block;border-top:1px solid var(--rule);padding-top:8px}
+.hero .ours{border-left:0}
+.hero .stat{border-top:0;padding-top:0}
+.stat i{display:none}
+.stat b{font:800 28px/1.1 var(--f-head);letter-spacing:-.02em;color:var(--navy);display:block}
+.stat span{font-size:15px;color:var(--muted)}
+.ours .fine{font-size:14px;color:var(--muted)}
+
+/* Photos, taped down */
+.taped{position:relative;margin:0;background:#fff;padding:9px 9px 6px;border:1px solid #D9D6C8;box-shadow:3px 4px 0 rgba(0,0,0,.18)}
+.taped::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:25px;margin-left:-48px;background:rgba(238,214,120,.8);transform:rotate(-3deg)}
+.taped img{display:block;width:100%;height:auto}
+.taped svg{display:block;width:100%;height:auto;color:var(--navy);font-family:var(--f-body)}
+.taped .src{font-size:12.5px;color:var(--muted);text-align:center;padding:0 4px 4px}
+.taped figcaption{font:600 23px/1.2 var(--f-hand);color:#1F3FA6;text-align:center;padding:5px 4px 2px}
+.tilt-r{transform:rotate(2deg)} .tilt-l{transform:rotate(-1.5deg)}
+.photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:34px;align-items:center;padding:14px 6px 6px}
+
+/* Clock */
+.gamebar{position:sticky;top:var(--hdr,54px);z-index:10;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border-color:var(--navy)}
+.clock{font:700 38px/1 var(--f-type);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right;color:var(--navy)}
+.clock.low{color:var(--pen)}
+.gamebar.float{position:fixed;top:0;left:0;right:auto;width:100%;margin:0;z-index:40;border-width:0 0 2px;box-shadow:0 2px 0 rgba(0,0,0,.08);will-change:transform}
+.barspace{display:none}
+
+.track{height:6px;background:var(--cell);border:1px solid var(--rule);overflow:hidden}
+.track i{display:block;height:100%;width:100%;background:var(--navy);transform-origin:left}
+.track i.low{background:var(--pen)}
+.lineno{font-weight:700;white-space:nowrap}
+
+/* Briefing */
+.brief{padding:16px 20px;display:grid;gap:8px}
+.brief h2{font-size:19px}
+.brief-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.point{font:600 24px/1 var(--f-hand);color:#1F3FA6;transform:rotate(-2deg)}
+.point .pm,.point .pi,.point .pp{display:none}
+body.intro .point .pd{display:none}
+body.intro .point .pi{display:inline}
+.brief ol{margin:0;padding:0;list-style:none;display:grid;gap:6px 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.brief li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:15px;line-height:1.4}
+.brief li b{font-weight:700}
+.brief li b::after{content:"."}
+.copytip{font-size:14.5px;line-height:1.4;background:var(--mark);padding:8px 10px;margin-top:4px}
+.playing table.stmt td{cursor:pointer}
+.playing table.stmt td:hover{outline:2px solid var(--indigo);outline-offset:-2px}
+table.stmt td.copied{animation:copied .7s ease}
+@keyframes copied{0%{box-shadow:inset 0 0 0 3px var(--orange)}100%{box-shadow:inset 0 0 0 0 transparent}}
+
+/* Worked example */
+.example{padding:18px 20px 20px;display:grid;gap:14px}
+.ex-head{display:grid;gap:4px}
+.example h2{font-size:21px}
+/* The how-to film: drawn by the page itself */
+.filmcard{grid-area:film;display:none;padding:14px 16px 12px;gap:10px;align-content:start;min-width:0}
+body.intro .filmcard{display:grid}
+.film-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.film-head h2{font-size:21px}
+.film-head span{font-size:13.5px;color:var(--muted)}
+.film{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#E9EAEE;border:1px solid var(--rule);cursor:pointer}
+.film-stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.film-stage *{animation:none!important;transition:none!important}
+.film-world{position:absolute;left:0;top:0;width:1280px;transform-origin:0 0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px 26px;align-items:start;grid-template-areas:"stmt code" "books code"}
+.film-world .code-pane{position:relative!important;top:0!important;transform:rotate(.7deg)!important}
+.film-cover{position:absolute;right:11%;top:50%;width:76px;height:76px;margin-top:-38px;border-radius:50%;background:var(--orange);color:var(--navy);border:2px solid #fff;display:grid;place-items:center;font-size:30px;line-height:1;z-index:5;pointer-events:none;box-shadow:2px 3px 0 rgba(0,0,0,.25)}
+.film-cover[hidden]{display:none}
+.film.full{position:fixed;left:50%;top:50%;z-index:1001;aspect-ratio:auto;border:0}
+.film-back{position:fixed;inset:0;z-index:1000;background:#0E1024}
+.film-back[hidden],.film-bar[hidden]{display:none}
+.film-bar{position:fixed;top:10px;right:10px;z-index:1002;display:flex;gap:8px}
+.film-close{border:1px solid rgba(255,255,255,.65);background:rgba(14,16,36,.85);color:#fff;font:700 15px var(--f-body);padding:9px 13px;border-radius:4px;cursor:pointer}
+html.filmfull{overflow:hidden}
+.film-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.film-ctl .btn{padding:7px 14px;justify-content:center}
+.film-ctl #filmbtn{min-width:8em}
+.film-ctl input[type=range]{flex:1 1 140px;min-width:0;accent-color:var(--navy)}
+.film-ctl .time{font:14px var(--f-type);color:var(--muted);font-variant-numeric:tabular-nums}
+.f-ring{position:absolute;box-sizing:border-box;border:3px solid var(--orange);box-shadow:0 0 0 3px rgba(238,125,49,.25);z-index:50;opacity:0}
+.f-strike{position:absolute;height:4px;background:var(--pen);z-index:50;opacity:0}
+.f-chip{position:absolute;font:700 16px var(--f-type);background:#FFE98A;border:1px solid #B79A1E;padding:3px 8px;z-index:60;white-space:nowrap;box-shadow:2px 3px 0 rgba(0,0,0,.15);opacity:0}
+.f-tag{position:absolute;box-sizing:border-box;display:flex;align-items:center;font:700 15px "Sora",var(--f-body);color:#fff;background:var(--navy);padding:6px 12px;z-index:55;white-space:nowrap;opacity:0}
+.f-tag b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--orange);color:var(--navy);margin-right:8px;font-size:13px}
+.f-cursor{position:absolute;z-index:70;transform-origin:0 0;opacity:0;line-height:0}
+.f-pulse{position:absolute;box-sizing:border-box;border:3px solid var(--navy);border-radius:50%;z-index:65;opacity:0}
+.f-band{position:absolute;left:0;right:0;bottom:0;height:124px;box-sizing:border-box;background:var(--navy);color:#fff;z-index:100;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px;padding:0 44px;opacity:0}
+.f-step{font:800 21px "Sora",var(--f-body);letter-spacing:.06em;text-transform:uppercase;background:var(--orange);color:var(--navy);padding:10px 16px;white-space:nowrap}
+.f-text{font:700 38px/1.15 "Sora",var(--f-body);color:#fff}
+.f-text em{font-style:normal;color:#FFD08A}
+.f-card{position:absolute;inset:0;box-sizing:border-box;background:var(--navy);color:#fff;z-index:200;display:grid;place-content:center start;gap:18px;padding:0 120px}
+.f-card .k{font:800 20px "Sora",var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.f-card h3{font:800 76px/1.05 "Sora",var(--f-body);margin:0;color:#fff;letter-spacing:0}
+.f-card p{font:600 32px/1.3 "Sora",var(--f-body);margin:0;color:#DDE0F2;max-width:980px}
+.f-card p em{font-style:normal;color:#FFD08A}
+.film-world input.f-flash{background:#FFF3B8}
+
+.ex-head p{color:var(--muted);max-width:70ch}
+.ex-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ex-steps li{position:relative;border:1px solid var(--rule);padding:14px 14px 14px;display:grid;gap:8px;align-content:start;background:#FAFAFB}
+.ex-steps h3{font-size:17px;padding-left:34px;min-height:26px;display:flex;align-items:center}
+.num{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--indigo);color:#fff;font:700 14px var(--f-body);display:grid;place-items:center}
+.ex-steps p{display:grid;gap:3px}
+.lab{font-size:12.5px;font-weight:700;color:var(--muted)}
+.cellv{justify-self:start;font:14.5px var(--f-sheet);border:1px solid var(--rule);background:#fff;padding:5px 9px}
+.bookv{justify-self:start;font:700 17px var(--f-type);background:var(--mark);padding:4px 9px}
+.how{font-size:14.5px;line-height:1.4;border-left:3px solid var(--indigo);padding-left:10px}
+.example .btn{justify-self:start}
+.playing .example{display:none}
+body.intro table.stmt td[data-step]{position:relative;box-shadow:inset 0 0 0 2px var(--indigo)}
+body.intro table.stmt td[data-step]::after{content:attr(data-step);position:absolute;top:-9px;right:3px;width:18px;height:18px;border-radius:50%;background:var(--indigo);color:#fff;font:700 11px/18px var(--f-body);text-align:center;z-index:2}
+
+/* Desk */
+.desk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px 26px;align-items:start;grid-template-areas:"brief code" "stmt code" "books code"}
+body.intro .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brief film" "stmt code" "example example" "books ."}
+body.intro .code-pane{position:relative;top:0}
+.brief{grid-area:brief} .stmt-pane{grid-area:stmt} .example{grid-area:example} .books-pane{grid-area:books} .code-pane{grid-area:code}
+.leftcol{display:contents}
+.pane{display:grid;gap:0;min-width:0}
+.pane-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;background:#3B3D45;color:#fff;padding:6px 12px}
+.pane-head h2{font:600 14px var(--f-body);letter-spacing:0;color:#fff}
+.pane .tag{font-size:12.5px;color:#D5D7DE}
+.pane > .scroll,.pane > .books,.pane > .exnote{padding:0}
+.scroll{overflow-x:auto}
+table.stmt{border-collapse:collapse;width:100%;min-width:520px;font:14px var(--f-sheet);font-variant-numeric:tabular-nums}
+table.stmt th,table.stmt td{border:1px solid var(--rule);padding:6px 8px;white-space:nowrap;text-align:left}
+table.stmt thead th{background:var(--cell);font-weight:700}
+table.stmt .rn,table.stmt .col{background:var(--cell);color:var(--muted);font-weight:400;text-align:center;font-size:12px;padding:3px 6px}
+table.stmt .rn{width:30px}
+table.stmt .r{text-align:right}
+table.stmt tr.ex td{color:var(--muted)}
+table.stmt tr.now td{background:var(--mark)}
+table.stmt tr.done td{color:var(--muted)}
+.exnote{font-size:13.5px;color:var(--muted);padding:8px 12px!important}
+
+.books{display:grid;gap:12px;padding:14px!important;background:#F6F6F8}
+form.entryform{display:grid;gap:10px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.fld{display:grid;gap:3px;min-width:0}
+.fld label{font-size:13px;font-weight:700}
+.fld input{width:100%;min-width:0;border:1px solid #8D909C;border-radius:0;padding:8px;font:16px var(--f-type);background:#fff}
+.fld input:disabled{background:#ECEDF0;border-color:var(--rule)}
+.fld input:focus{outline:2px solid var(--indigo);outline-offset:0}
+.formfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--muted)}
+.hint.warn{color:var(--pen);font-weight:700}
+.fld input.need{border-color:var(--pen);background:#FBE9E5}
+.miniclock{font:700 20px var(--f-type);font-variant-numeric:tabular-nums;color:var(--navy);background:#fff;padding:3px 10px;margin-left:auto;white-space:nowrap}
+.miniclock:empty{display:none}
+body.playing #ledgertag{display:none}
+.miniclock.low{background:var(--pen);color:#fff}
+.entry-head,.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.entry-head{font-size:13px;font-weight:700;border-bottom:2px solid var(--text)}
+.entry-head span,.entry span{padding:5px 8px;min-width:0;overflow-wrap:anywhere}
+.entry-head .r,.entry .r{text-align:right}
+.booked{display:grid}
+.entry{font:15px var(--f-type);border-bottom:1px solid var(--rule)}
+.entry.ex{color:var(--muted)}
+
+/* The printed code list, taped next to the screen */
+.code-pane{position:sticky;top:calc(var(--hdr,54px) + 72px);background:#FFFEF8;border:1px solid #D9D6C8;padding:26px 18px 18px;transform:rotate(.7deg);box-shadow:2px 3px 0 rgba(0,0,0,.08)}
+.code-pane::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;background:rgba(238,214,120,.75);transform:rotate(-2deg)}
+.code-pane .pane-head{background:none;color:var(--text);padding:0 0 8px;border-bottom:2px solid var(--text)}
+.code-pane .pane-head h2{font:700 17px var(--f-type);color:var(--text);text-transform:uppercase}
+.code-pane .tag{color:var(--muted);font-family:var(--f-type)}
+.codes{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:10px}
+table.stmt.small{min-width:310px;font:13.5px var(--f-type)}
+table.stmt.small th,table.stmt.small td{border:0;border-bottom:1px solid #CFCBBB;padding:5px 6px;background:none}
+table.stmt.small thead th{border-bottom:1.5px solid var(--text);font-weight:700}
+table.stmt.small td.code{font-weight:700}
+.handnote{font:600 22px/1.1 var(--f-hand);color:#1F3FA6;transform:rotate(-2deg);justify-self:end;padding:2px 6px 0}
+
+/* Result */
+#result{display:grid;gap:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--rule);background:var(--paper)}
+.tile{padding:14px 18px;display:grid;gap:2px;align-content:start;border:0;border-right:1px solid var(--rule);background:none}
+.tile .v{font:800 clamp(28px,4vw,40px)/1.05 var(--f-head);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--navy)}
+.tile .l{font-size:14px;color:var(--muted)}
+.tile.hot .v{color:var(--pen)}
+.tile.good .v{color:var(--ok)}
+.review{padding:16px 20px;display:grid;gap:10px}
+.review h2{font-size:20px}
+/* "Now imagine a million": a small film of someone scrolling faster and faster, drawn by the page */
+.million > h2{font-size:clamp(24px,3.4vw,36px)}
+.million .lead{font-size:16.5px;max-width:70ch}
+.rush{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px;align-items:center}
+.bigbox{position:relative;border:1px solid var(--rule);min-width:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.rushend{position:absolute;inset:-1px;z-index:9;background:#fff;display:grid;place-items:center;text-align:center;padding:18px;opacity:0;pointer-events:none}
+.rushend .line,.rushend .brandline{grid-area:1/1;margin:0}
+.rushend .line{font:700 clamp(26px,4.6vw,46px)/1.15 var(--f-head);letter-spacing:-.01em;color:var(--navy);min-height:1.15em}
+.rushend .line i{display:inline-block;width:3px;height:.95em;margin-left:4px;vertical-align:-.1em;background:var(--orange)}
+.rushend .brandline{font:800 clamp(54px,11vw,112px)/1 var(--f-head);letter-spacing:-.03em;color:var(--navy);opacity:0}
+.bigview{height:240px;overflow:hidden;background:#fff;position:relative}
+.bigrow{display:grid;grid-template-columns:74px minmax(0,1.15fr) minmax(0,1.5fr) minmax(0,.6fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);height:30px;font:14px/29px var(--f-sheet);font-variant-numeric:tabular-nums}
+.bigrow span{padding:0 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigrow span:first-child{background:var(--cell);color:var(--muted);text-align:center;font-size:12px}
+.bigrow .r{text-align:right}
+.bigrow.head{position:relative;z-index:2;font-weight:700}
+.bigrow.head span{background:var(--cell)}
+.bigrows{position:absolute;left:0;right:0;top:30px;will-change:transform}
+.bigbox .tag{font-variant-numeric:tabular-nums}
+.catfig{position:relative;margin:0;justify-self:center;width:100%;max-width:210px}
+.catfig svg{display:block;width:100%;height:auto}
+.million .pace{font-size:16.5px;font-weight:700}
+.million .meta{font-size:14px;color:var(--muted)}
+@media (max-width:700px){ .rush{grid-template-columns:minmax(0,1fr)} .bigrow{grid-template-columns:64px minmax(0,1fr) minmax(0,1.5fr) minmax(0,.55fr) minmax(0,.75fr);font-size:13px} .bigrow span:nth-child(n+6){display:none} .catfig{max-width:170px} }
+table.rev{border-collapse:collapse;width:100%;min-width:600px;font-size:15px}
+table.rev th{font-size:13px;text-align:left;padding:6px 8px;border-bottom:2px solid var(--text)}
+table.rev td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--f-type)}
+table.rev td:first-child{font-family:var(--f-body);font-weight:700}
+.wrongval{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:2px}
+.fix{display:inline-block;margin-left:10px;font:600 23px/1 var(--f-hand);color:var(--pen);transform:rotate(-2deg)}
+.chip{display:inline-block;font:700 14px var(--f-body);white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--pen)} .chip.open{color:var(--orange-ink)} .chip.changed{color:var(--indigo)}
+.status{list-style:none;margin:0;padding:0;display:grid}
+.status li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:start;font-size:15.5px;padding:7px 0;border-top:1px solid var(--rule)}
+.compare{background:var(--navy);color:#fff;padding:26px 28px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:start}
+.compare h2{font-size:clamp(28px,4vw,44px);font-weight:800;color:#fff}
+.compare h2 em{font-style:normal;color:var(--orange)}
+.compare p{color:var(--lilac);max-width:56ch}
+.compare .copy{display:grid;gap:12px;justify-items:start}
+.compare .ours{border-left-color:var(--orange)}
+.compare .ours .oh,.compare .stat b{color:#fff}
+.compare .stat{border-top-color:#454A78}
+.compare .stat span,.compare .ours .fine{color:var(--lilac)}
+
+/* Today's numbers */
+.board{padding:16px 20px;display:grid;gap:10px}
+.board-head{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:baseline}
+.board h2{font-size:19px}
+.board .meta{font-size:14px;color:var(--muted)}
+.board .tiles{border:0;border-top:2px solid var(--text);border-bottom:1px solid var(--rule)}
+.board .tile .v{font-size:26px}
+.empty{color:var(--muted);font-size:15px}
+.linkish{background:none;border:0;padding:0;color:var(--indigo);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Reading views */
+.page{display:grid;gap:20px}
+.page > header{display:grid;gap:8px}
+.page h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;max-width:20ch}
+.page h1 em{font-style:normal;color:var(--orange-ink)}
+.page .lead{font-size:18px;max-width:66ch}
+.sec{font-size:22px;border-bottom:2px solid var(--text);padding-bottom:6px}
+.ledger{display:grid;background:var(--paper);border:1px solid var(--rule)}
+.asm{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,.6fr);gap:8px 20px;align-items:start;border:0;border-bottom:1px solid var(--rule);background:none}
+.asm:last-child{border-bottom:0}
+.asm .k{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.asm .claim{font:700 17px/1.3 var(--f-body);color:var(--navy)}
+.asm p{font-size:15px}
+.asm .res{font-weight:700}
+.asm .res.ok{color:var(--ok)}
+.asm .res.changed{color:var(--indigo)}
+.cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.block{padding:18px 20px;display:grid;gap:8px;align-content:start}
+.block h2{font-size:20px}
+.block ul,.block ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.block li,.block p{max-width:66ch}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--rule)}
+.step{padding:10px 12px;display:grid;gap:2px;align-content:start;border-right:1px solid var(--rule)}
+.step b{font:400 13px var(--f-type);color:var(--muted)}
+.step strong{font:700 16px/1.25 var(--f-body)}
+.step span{font-size:14px;color:var(--muted)}
+.step.end{background:var(--mark)}
+.pipe{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.pipe span{padding:5px 10px;border:1px solid var(--text)}
+.pipe span.nb{border:1.5px dashed var(--orange-ink);color:var(--orange-ink)}
+.pipe i{color:var(--muted);font-style:normal}
+.people{display:grid}
+.people div{display:grid;grid-template-columns:minmax(80px,130px) minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.people div:last-child{border-bottom:0}
+.people b{font:700 18px var(--f-head);color:var(--navy)}
+
+footer{color:var(--muted);font-size:13px}
+footer .wrap{padding-block:6px 28px;display:flex;gap:6px 22px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero,.compare,.photos{grid-template-columns:minmax(0,1fr)}
+  .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"code" "stmt" "books" "brief"}   /* while playing: code list on top, the statement directly above the entry form, the rules last */
+  body.intro .desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"brief" "film" "stmt" "code" "example" "books"}
+  .ex-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:26px 20px 26px}
+  .hero .ours{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tilt-r,.tilt-l{transform:none}
+  .asm{grid-template-columns:minmax(0,1fr)}
+  nav{margin-left:0}
+  .code-pane{position:relative;top:0;transform:none}
+  .point .pd,.point .pi{display:none!important} body.intro .point .pm{display:inline} body.playing .point .pp{display:inline}
+}
+@media (max-width:480px){ .ex-steps{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#test">RoyAcc</a>
+    <nav aria-label="Views">
+      <a href="#test" data-v="test">Take the test</a>
+      <a href="#team" data-v="team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" data-view="test">
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <h1>You are the accountant. <em>Book this statement in 90 seconds.</em></h1>
+        <p class="lead">You work in accounting at a music company. A statement arrived from abroad, in the sender's codes. Match four lines with your company's code list and book them by hand. We time you and count the errors.</p>
+        <button class="btn primary big" id="start" type="button">Start the 90 seconds</button>
+        <p class="fine">First time? Watch the short video below. It shows how one line is booked. Invented data.</p>
+      </div>
+      <figure class="taped tilt-r">
+        <svg viewBox="0 0 440 150" role="img" aria-label="A statement today in five steps: it arrives, is opened and read, moved into the books by hand, its totals are checked, then it is booked. You are at step three.">
+          <text x="20" y="24" font-size="13" font-weight="700" fill="currentColor">A statement today</text>
+          <line x1="40" y1="70" x2="400" y2="70" stroke="currentColor" stroke-width="2.5"></line>
+          <circle cx="40" cy="70" r="5" fill="currentColor"></circle>
+          <circle cx="130" cy="70" r="5" fill="currentColor"></circle>
+          <circle cx="310" cy="70" r="5" fill="currentColor"></circle>
+          <circle cx="400" cy="70" r="5" fill="currentColor"></circle>
+          <circle cx="220" cy="70" r="8" fill="#EE7D31"></circle>
+          <ellipse cx="220" cy="70" rx="31" ry="21" fill="none" stroke="#C5281C" stroke-width="2.5" transform="rotate(-8 220 70)"></ellipse>
+          <g font-size="12" fill="currentColor" text-anchor="middle">
+            <text x="42" y="116">Statement</text><text x="42" y="131">arrives</text>
+            <text x="130" y="116">Open and</text><text x="130" y="131">read</text>
+            <text x="220" y="116" font-weight="700">Into the books</text><text x="220" y="131" font-weight="700">by hand</text>
+            <text x="310" y="116">Check</text><text x="310" y="131">totals</text>
+            <text x="398" y="116">Book it</text>
+          </g>
+        </svg>
+        <figcaption>you are here, for 90 seconds</figcaption>
+      </figure>
+    </section>
+
+    <section class="card gamebar" id="gamebar" hidden>
+      <div class="clock" id="clock" role="timer" aria-label="Seconds left">90</div>
+      <div class="track"><i id="trackfill"></i></div>
+      <div class="lineno" id="lineno">Line 1 of 4</div>
+    </section>
+
+    <div class="barspace" id="barspace" aria-hidden="true"></div>
+
+    <div id="result" hidden></div>
+
+    <div id="work" style="display:grid;gap:20px">
+      
+      
+
+      <div class="desk">
+        <div class="leftcol">
+          <section class="card brief">
+        <div class="brief-head"><h2>Four rules for the books</h2><p class="point"><span class="pd">your code list is right here →</span><span class="pi">your code list is below, next to the statement ↓</span><span class="pm">your code list is below the statement ↓</span><span class="pp">your code list is at the top ↑</span></p></div>
+        <ol>
+          <li><b>1</b><span>Find the <strong>song</strong> in your code list and book your catalog number. Titles can arrive wrong, the ISRC decides.</span></li>
+          <li><b>2</b><span>Translate the sender's <strong>usage code</strong> with your code list.</span></li>
+          <li><b>3</b><span>Write the <strong>month</strong> as 2026-03. The statement writes 202603.</span></li>
+          <li><b>4</b><span>Book the <strong>EUR amount</strong>, not the JPY one.</span></li>
+        </ol>
+        <p class="copytip"><strong>You may copy.</strong> Click any value in the statement or the code list and it lands in the marked field. Careful what you copy: a copied mistake is still a mistake.</p>
+      </section>
+      <section class="card filmcard" id="filmcard" aria-label="Video: how to book one line">
+        <div class="film-head"><h2>Watch first: how one line is booked</h2><span>43 seconds · no sound</span></div>
+        <div class="film" id="film">
+          <div class="film-stage" id="filmstage" aria-hidden="true"><div class="film-world" id="filmworld"></div></div>
+          <span class="film-cover" id="filmcover" aria-hidden="true">▶</span>
+        </div>
+        <div class="film-ctl">
+          <button class="btn" id="filmbtn" type="button">Play</button>
+          <input type="range" id="filmseek" min="0" max="43" step="0.1" value="0" aria-label="Position in the video">
+          <span class="time" id="filmtime">0:00 / 0:43</span>
+          <button class="btn" id="filmfull" type="button">Full screen</button>
+        </div>
+      </section>
+          <section class="card example" id="example" aria-label="Worked example">
+        <div class="ex-head">
+          <h2>Example: how row 2 gets into the books</h2>
+          <p>The same four steps as in the video, in writing. This line is already booked for you. Your four lines work the same way. The numbers show where each value sits in the statement and in the code list.</p>
+        </div>
+        <ol class="ex-steps">
+          <li>
+            <span class="num">1</span><h3>Song</h3>
+            <p class="from"><span class="lab">Statement, column B</span><span class="cellv">JP-A11-26-00417</span></p>
+            <p class="how">Find this ISRC in the code list. Take the catalog number next to it.</p>
+            <p class="to"><span class="lab">Your books</span><span class="bookv">NL-014</span></p>
+          </li>
+          <li>
+            <span class="num">2</span><h3>Usage</h3>
+            <p class="from"><span class="lab">Statement, column C</span><span class="cellv">U-07</span></p>
+            <p class="how">Find the sender's code in the code list. Take your code.</p>
+            <p class="to"><span class="lab">Your books</span><span class="bookv">STR</span></p>
+          </li>
+          <li>
+            <span class="num">3</span><h3>Month</h3>
+            <p class="from"><span class="lab">Statement, column D</span><span class="cellv">202603</span></p>
+            <p class="how">No look-up. Rewrite it with a hyphen.</p>
+            <p class="to"><span class="lab">Your books</span><span class="bookv">2026-03</span></p>
+          </li>
+          <li>
+            <span class="num">4</span><h3>Amount</h3>
+            <p class="from"><span class="lab">Statement, column F</span><span class="cellv">199.32</span></p>
+            <p class="how">Take the EUR amount. If it looks unusual, the code list shows how the sender writes numbers.</p>
+            <p class="to"><span class="lab">Your books</span><span class="bookv">199.32</span></p>
+          </li>
+        </ol>
+        <button class="btn primary big" id="start2" type="button">Got it. Start the 90 seconds</button>
+      </section>
+          <section class="card pane stmt-pane" aria-label="The statement">
+            <div class="pane-head"><h2>statement_JP_2026-Q1.xlsx</h2><span class="tag">export from a partner in Japan</span></div>
+            <div class="scroll">
+              <table class="stmt">
+                <thead><tr><th class="col"></th><th class="col">A</th><th class="col">B</th><th class="col">C</th><th class="col">D</th><th class="col">E</th><th class="col">F</th></tr><tr><th class="rn">1</th><th>Title</th><th>ISRC</th><th>Use</th><th>Period</th><th class="r">Amount JPY</th><th class="r">Amount EUR</th></tr></thead>
+                <tbody id="stmt"></tbody>
+              </table>
+            </div>
+            <p class="exnote">Row 2 is already booked as an example. One title arrived garbled, one in capitals. That happens.</p>
+          </section>
+          <section class="card pane books-pane" aria-label="Your books">
+          <div class="pane-head"><h2>Royalty ledger · new entry</h2><span class="tag" id="ledgertag">your accounting system</span><span class="miniclock" id="miniclock" role="timer" aria-label="Seconds left"></span></div>
+          <div class="books">
+            <form class="entryform off" id="entryform" autocomplete="off" novalidate>
+              <div class="fields">
+                <div class="fld"><label for="in-cat">Catalog no.</label><input id="in-cat" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" disabled></div>
+                <div class="fld"><label for="in-use">Usage</label><input id="in-use" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" disabled></div>
+                <div class="fld"><label for="in-month">Month</label><input id="in-month" type="text" inputmode="text" autocapitalize="off" placeholder="YYYY-MM" autocorrect="off" spellcheck="false" disabled></div>
+                <div class="fld"><label for="in-amount">Amount EUR</label><input id="in-amount" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" disabled></div>
+              </div>
+              <div class="formfoot">
+                <p class="hint" id="hint" role="status">Press Start, then book the highlighted line.</p>
+                <button class="btn primary" id="bookbtn" type="button" disabled>Book this line</button>
+              </div>
+            </form>
+            <div class="entry-head"><span>Catalog no.</span><span>Usage</span><span>Month</span><span class="r">Amount EUR</span></div>
+            <div class="booked" id="booked"></div>
+          </div>
+        </section>
+        </div>
+
+        <section class="card pane code-pane" aria-label="Your code list">
+            <div class="pane-head"><h2>Code list</h2><span class="tag">internal · as of 01/2026</span></div>
+            <div class="codes">
+              <div class="scroll"><table class="stmt small">
+                <thead><tr><th>Catalog no.</th><th>Title</th><th>ISRC</th></tr></thead>
+                <tbody id="codes-songs"></tbody>
+              </table></div>
+              <table class="stmt small">
+                <thead><tr><th>Sender</th><th>Means</th><th>Your code</th></tr></thead>
+                <tbody id="codes-use"></tbody>
+              </table>
+              <table class="stmt small">
+                <thead><tr><th>Sender writes</th><th>Means</th><th>You write</th></tr></thead>
+                <tbody>
+                  <tr><td class="code" data-step="4">△12.50</td><td class="plain">minus</td><td class="code">-12.50</td></tr>
+                  <tr><td class="code" data-step="3">202511</td><td class="plain">Nov 2025</td><td class="code">2025-11</td></tr>
+                  <tr><td class="code">2,480.00</td><td class="plain">2480, not 2.48</td><td class="code">2480.00</td></tr>
+                </tbody>
+              </table>
+              <p class="handnote">ISRC decides, not the title!</p>
+            </div>
+          </section>
+      </div>
+    </div>
+
+    <section class="card board" id="board"></section>
+  </div>
+
+  <div class="wrap page" data-view="team" hidden>
+    <header>
+      <p class="eyebrow">Group 19 · CODE University of Applied Sciences</p>
+      <h1>Luca · Oliver · Luis</h1>
+      <p class="lead">Who did what.</p>
+    </header>
+    <section class="card block">
+      <div class="people">
+        <div><b>Luca</b><span>Project question, research, posters, test rounds.</span></div>
+        <div><b>Luis</b><span>Engine, game plan, this website, Expo plan.</span></div>
+        <div><b>Oliver</b><span>Project outline page, company contact, test rounds.</span></div>
+      </div>
+    </section>
+    <section class="card block">
+      <h2>What we would do differently</h2>
+      <ol>
+        <li><strong>Research first, build second.</strong> We jumped in head first.</li>
+        <li><strong>Talk to more companies before we decide.</strong></li>
+      </ol>
+    </section>
+  </div>
+</main>
+
+<div class="film-back" id="filmback" hidden></div>
+<div class="film-bar" id="filmbar" hidden><button class="film-close" id="filmturn" type="button">⟳ Turn</button><button class="film-close" id="filmclose" type="button">✕ Close</button></div>
+
+<footer><div class="wrap"><span>Group 19 · Luca · Oliver · Luis</span><span>Page made with Claude (Anthropic), following our instructions. All statement data is invented.</span><span>Version 10 Dec 2026 · 37</span></div></footer>
+
+<script>
+(function(){
+"use strict";
+const SECONDS = 90;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+const SONGS = [
+  {cat:"NL-014", title:"Nachtlicht", isrc:"JP-A11-26-00417"},
+  {cat:"GW-031", title:"Glaswerk", isrc:"JP-A11-26-00582"},
+  {cat:"GT-032", title:"Glastraum", isrc:"JP-A11-26-00528"},
+  {cat:"FS-022", title:"Funkstille", isrc:"JP-A11-26-00128"},
+  {cat:"HE-009", title:"Hafenecho", isrc:"JP-A11-26-00931"},
+  {cat:"HE-010", title:"Hafenecho (Live)", isrc:"JP-A11-26-00913"},
+  {cat:"KH-018", title:"Kupferherz", isrc:"JP-A11-26-00774"}
+];
+const USES = [
+  {sender:"U-01", means:"Radio", code:"RAD"},
+  {sender:"U-03", means:"TV", code:"TVB"},
+  {sender:"U-07", means:"Streaming", code:"STR"},
+  {sender:"U-12", means:"Live", code:"LIV"}
+];
+const EXAMPLE = {title:"Nachtlicht", isrc:"JP-A11-26-00417", use:"U-07", period:"202603", jpy:"32,410", eur:"199.32", cat:"NL-014", code:"STR", month:"2026-03", amount:199.32};
+const LINES = [
+  {title:"ƒOƒ‰ƒXƒG", isrc:"JP-A11-26-00582", use:"U-07", period:"202603", jpy:"12,000", eur:"73.80", cat:"GW-031", code:"STR", month:"2026-03", amount:73.80, amt:"73.80"},
+  {title:"Funkstille", isrc:"JP-A11-26-00128", use:"U-01", period:"202602", jpy:"△1,200", eur:"△7.38", cat:"FS-022", code:"RAD", month:"2026-02", amount:-7.38, amt:"-7.38"},
+  {title:"HAFENECHO", isrc:"JP-A11-26-00931", use:"U-12", period:"202603", jpy:"207,380", eur:"1,275.39", cat:"HE-009", code:"LIV", month:"2026-03", amount:1275.39, amt:"1275.39"},
+  {title:"Kupferherz", isrc:"JP-A11-26-00774", use:"U-03", period:"202601", jpy:"9,050", eur:"55.66", cat:"KH-018", code:"TVB", month:"2026-01", amount:55.66, amt:"55.66"}
+];
+const state = {phase:"intro", idx:0, t0:0, endsAt:0, entries:[], run:null};
+let ticker = null, rowEls = [];
+const inputs = [$("in-cat"), $("in-use"), $("in-month"), $("in-amount")];
+const secs = (x) => x < 1 ? "under 1 s" : Math.round(x) + " s";
+const money = (n) => n.toLocaleString("en-GB", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+/* ---------- pure checking ---------- */
+const norm = (v) => String(v).trim().toUpperCase().replace(/\s/g,"");
+function parseAmount(raw){
+  const s = String(raw).trim().replace(/\s/g,"").replace(/[−–]/g,"-").replace(",",".");
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+function checkEntry(line, typed){
+  const catOk = norm(typed.cat) === line.cat;
+  const useOk = norm(typed.use) === line.code;
+  const monthOk = typed.month.trim() === line.month;
+  const a = parseAmount(typed.amount);
+  const amountOk = !Number.isNaN(a) && Math.abs(a - line.amount) < 0.005;
+  const off = amountOk ? 0 : (Number.isNaN(a) ? Math.abs(line.amount) : Math.abs(a - line.amount));
+  return {catOk, useOk, monthOk, amountOk, wrong: !(catOk && useOk && monthOk && amountOk), off};
+}
+
+/* ---------- build ---------- */
+function buildStatement(){
+  const tb = $("stmt");
+  let rn = 1;
+  const mk = (l, cls) => { const tr = el("tr", cls); tr.appendChild(el("th","rn", String(++rn))); [l.title, l.isrc, l.use, l.period].forEach(v => tr.appendChild(el("td", null, v))); tr.appendChild(el("td","r", l.jpy)); tr.appendChild(el("td","r", l.eur)); tb.appendChild(tr); return tr; };
+  const exRow = mk(EXAMPLE, "ex");
+  [[2,"1"],[3,"2"],[4,"3"],[6,"4"]].forEach(([col, n]) => { exRow.children[col].dataset.step = n; });
+  rowEls = LINES.map(l => mk(l, ""));
+  const cs = $("codes-songs");
+  SONGS.forEach(x => { const tr = el("tr"); tr.append(el("td","code", x.cat), el("td","plain", x.title), el("td", null, x.isrc)); if (x.cat === EXAMPLE.cat){ tr.children[0].dataset.step = "1"; tr.children[2].dataset.step = "1"; } cs.appendChild(tr); });
+  const cu = $("codes-use");
+  USES.forEach(x => { const tr = el("tr"); tr.append(el("td","code", x.sender), el("td","plain", x.means), el("td","code", x.code)); if (x.sender === EXAMPLE.use){ tr.children[0].dataset.step = "2"; tr.children[2].dataset.step = "2"; } cu.appendChild(tr); });
+}
+function paintBooked(){
+  const box = $("booked"); box.textContent = "";
+  const ex = el("div","entry ex"); ex.append(el("span", null, EXAMPLE.cat), el("span", null, EXAMPLE.code), el("span", null, EXAMPLE.month), el("span","r", "199.32")); box.appendChild(ex);
+  state.entries.forEach(e => { const d = el("div","entry"); d.append(el("span", null, e.cat), el("span", null, e.use), el("span", null, e.month), el("span","r", e.amount)); box.appendChild(d); });
+}
+function paintRows(){
+  rowEls.forEach((tr, i) => { tr.className = state.phase === "play" && i === state.idx ? "now" : (i < state.entries.length ? "done" : ""); });
+  $("lineno").textContent = "Line " + Math.min(state.idx + 1, LINES.length) + " of " + LINES.length;
+}
+function fitBar(){ document.documentElement.style.setProperty("--hdr", document.querySelector(".top").offsetHeight + "px"); pinBar(); }
+const vv = window.visualViewport || null;
+function pinBar(){
+  const bar = $("gamebar"), on = state.phase === "play" && window.matchMedia("(max-width:900px)").matches;
+  bar.classList.toggle("float", on); document.body.classList.toggle("floatbar", on);
+  if (!on){ bar.style.transform = ""; bar.style.width = ""; return; }
+  $("barspace").style.height = bar.offsetHeight + "px";
+  if (vv){ bar.style.width = Math.round(vv.width) + "px"; bar.style.transform = "translate(" + Math.round(vv.offsetLeft) + "px," + Math.round(vv.offsetTop) + "px)"; }
+}
+if (vv){ vv.addEventListener("resize", pinBar); vv.addEventListener("scroll", pinBar); }
+window.addEventListener("scroll", pinBar, {passive:true});
+function setForm(on){
+  if (!on) $("miniclock").textContent = "";
+  inputs.forEach(i => { i.disabled = !on; if (!on) i.value = ""; });
+  $("bookbtn").disabled = !on;
+  $("entryform").classList.toggle("off", !on);
+}
+function show(phase){
+  state.phase = phase;
+  document.body.classList.toggle("playing", phase === "play");
+  document.body.classList.toggle("intro", phase === "intro");
+  $("hero").hidden = phase !== "intro";
+  $("gamebar").hidden = phase !== "play";
+  $("result").hidden = phase !== "done";
+  $("work").style.display = phase === "done" ? "none" : "grid";
+  $("board").hidden = phase === "play";
+  pinBar();
+}
+
+/* ---------- flow ---------- */
+function start(){
+  state.idx = 0; state.entries = []; state.run = null; state.removed = false; lastLocalId = null;
+  state.t0 = Date.now(); state.endsAt = state.t0 + SECONDS * 1000; state.lastAt = state.t0;
+  show("play"); setForm(true); paintBooked(); paintRows();
+  active = 0;
+  $("hint").textContent = "Click a value to copy it into the marked field, or type. Enter moves on."; $("hint").className = "hint";
+  clearInterval(ticker); ticker = setInterval(tick, 200); tick();
+  window.scrollTo(0, 0); inputs[0].focus();
+}
+function tick(){
+  const left = Math.max(0, (state.endsAt - Date.now()) / 1000), s = Math.ceil(left), low = s <= 15;
+  $("clock").textContent = s; $("clock").classList.toggle("low", low);
+  $("miniclock").textContent = s + " s left"; $("miniclock").classList.toggle("low", low);
+  const f = $("trackfill"); f.style.transform = "scaleX(" + (left / SECONDS).toFixed(3) + ")"; f.classList.toggle("low", low);
+  if (left <= 0) finish();
+}
+function book(){
+  if (state.phase !== "play") return;
+  const empty = inputs.find(i => !i.value.trim());
+  if (empty){
+    inputs.forEach(i => i.classList.toggle("need", !i.value.trim()));
+    $("hint").textContent = "Fill all four fields first. The red ones are empty."; $("hint").className = "hint warn"; empty.focus(); return;
+  }
+  inputs.forEach(i => i.classList.remove("need"));
+  state.entries.push({cat:inputs[0].value.trim(), use:inputs[1].value.trim(), month:inputs[2].value.trim(), amount:inputs[3].value.trim()});
+  state.lastAt = Date.now(); state.idx++;
+  inputs.forEach(i => { i.value = ""; });
+  $("hint").textContent = "Booked. Next line."; $("hint").className = "hint";
+  paintBooked(); paintRows();
+  if (state.idx >= LINES.length) finish(); else { active = 0; inputs[0].focus(); }
+}
+function finish(){
+  if (state.phase !== "play") return;
+  clearInterval(ticker); setForm(false);
+  const checks = state.entries.map((e, i) => checkEntry(LINES[i], e));
+  const booked = state.entries.length;
+  const elapsed = booked ? (state.lastAt - state.t0) / 1000 : 0;
+  state.run = {booked, secPerLine: booked ? elapsed / booked : 0, wrongLines: checks.filter(c => c.wrong).length, off: checks.reduce((a, c) => a + c.off, 0), checks};
+  show("done"); renderResult(); recordRun(state.run);
+  window.scrollTo(0, 0);
+}
+function reset(){
+  clearInterval(ticker); state.idx = 0; state.entries = []; state.run = null; state.removed = false; lastLocalId = null;
+  setForm(false); show("intro"); paintBooked(); paintRows(); renderBoard();
+  $("hint").textContent = "Press Start, then book the highlighted line."; $("hint").className = "hint";
+  window.scrollTo(0, 0);
+}
+
+/* ---------- "now imagine a million": a small film of scrolling, slow at first, then faster and faster ---------- */
+const BIG_N = 1000000, BIG_H = 30, SLOW_END = 2.2, CAT_AT = 2.9, RUSH_END = 10.8, MELT_AT = 8.0, FADE_AT = 8.7, FADE_END = 10.9, TYPE_AT = 11.6, TYPE_STEP = .14, CLAIM_OUT = 14.7, BRAND_AT = 15.3, FILM_END = 16.2, CLAIM = "We change that.";
+const GARBLED = ["ƒOƒ‰ƒXƒG", "ƒiƒCƒg", "ƒnƒtƒFƒ“", "ƒNƒvƒtƒ@", "ƒtƒ“ƒN"];
+const nfmt = (n, d) => n.toLocaleString("en-US", {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+function bigRow(i){                                   // the same invented line for the same i, every time
+  let a = (i + 1) * 2654435761 >>> 0;
+  const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const song = SONGS[Math.floor(rnd() * SONGS.length)], look = rnd();
+  const title = look < .07 ? GARBLED[Math.floor(rnd() * GARBLED.length)] : look < .16 ? song.title.toUpperCase() : song.title;
+  const use = USES[Math.floor(rnd() * USES.length)];
+  const month = 1 + Math.floor(rnd() * 15), period = (month > 12 ? "2026" : "2025") + String(month > 12 ? month - 12 : month).padStart(2, "0");
+  const jpy = Math.round(Math.pow(rnd(), 2.2) * 480000) + 120, neg = rnd() < .05;
+  return [nfmt(i + 1), title, song.isrc, use.sender, period, (neg ? "△" : "") + nfmt(jpy), (neg ? "△" : "") + nfmt(jpy * 0.00615, 2)];
+}
+const CAT_SVG = '<svg viewBox="0 0 240 230" role="img" aria-label="Drawing of a stressed cat holding its head with both paws"><g fill="none" stroke="#1D2146" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M120 14v16M84 22l8 14M156 22l-8 14M52 40l12 10M188 40l-12 10" stroke="#C5281C"/>'
+  + '<path d="M58 226c-6-34 10-56 62-56s68 22 62 56" fill="#F4F1E6"/>'
+  + '<path d="M62 92 54 44l40 22M178 92l8-48-40 22" fill="#F4F1E6"/>'
+  + '<ellipse cx="120" cy="122" rx="74" ry="62" fill="#F4F1E6"/>'
+  + '<circle cx="94" cy="118" r="15" fill="#fff"/><circle cx="146" cy="118" r="15" fill="#fff"/>'
+  + '<circle cx="94" cy="120" r="4" fill="#1D2146"/><circle cx="146" cy="120" r="4" fill="#1D2146"/>'
+  + '<path d="M114 140h12l-6 7z" fill="#1D2146"/><ellipse cx="120" cy="160" rx="8" ry="10" fill="#1D2146"/>'
+  + '<path d="M70 146l-26-6M70 156l-26 6M170 146l26-6M170 156l26 6" stroke-width="3"/>'
+  + '<path d="M40 214c-12-40-4-78 22-112" /><path d="M200 214c12-40 4-78-22-112"/>'
+  + '<ellipse cx="68" cy="88" rx="24" ry="19" fill="#F4F1E6" transform="rotate(-28 68 88)"/><ellipse cx="172" cy="88" rx="24" ry="19" fill="#F4F1E6" transform="rotate(28 172 88)"/>'
+  + '<path d="M60 76l4 12M72 72l3 12M168 72l-3 12M180 76l-4 12" stroke-width="3"/>'
+  + '<path d="M214 96c8 12 8 20 0 22s-10-10 0-22zM24 120c6 10 6 16 0 18s-8-8 0-18z" fill="#BFE0F5" stroke-width="3"/>'
+  + '</g></svg>';
+/* where the scrolling is after t seconds: slow and readable at first, then faster and faster up to the last line */
+function rushPos(t){
+  if (t < SLOW_END) return 3.2 * t;
+  if (t < RUSH_END) return 7.04 * Math.pow(BIG_N / 7.04, (t - SLOW_END) / (RUSH_END - SLOW_END));
+  return BIG_N;
+}
+function millionCard(r){
+  const sec = el("section","card review million");
+  sec.appendChild(el("h2", null, "That was 4 lines. Now imagine a million."));
+  sec.appendChild(el("p","lead","This is what scrolling through a million lines from the same sender would look like."));
+  const rush = el("div","rush"), boxEl = el("div","bigbox"), head = el("div","pane-head"), count = el("span","tag","row 1 of " + nfmt(BIG_N));
+  boxEl.setAttribute("aria-hidden","true");
+  head.append(el("h2", null, "statement_JP_2026-Q1.xlsx"), count); boxEl.appendChild(head);
+  const view = el("div","bigview"), hd = el("div","bigrow head"), rowsEl = el("div","bigrows");
+  ["", "Title", "ISRC", "Use", "Period", "Amount JPY", "Amount EUR"].forEach((t, i) => hd.appendChild(el("span", i > 4 ? "r" : null, t)));
+  const pool = [];
+  for (let i = 0; i < 9; i++){ const row = el("div","bigrow"); for (let c = 0; c < 7; c++) row.appendChild(el("span", c > 4 ? "r" : null, "")); rowsEl.appendChild(row); pool.push(row); }
+  view.append(hd, rowsEl); boxEl.appendChild(view);
+  const cat = el("figure","taped catfig"); cat.innerHTML = CAT_SVG; cat.appendChild(el("figcaption", null, "doing this by hand"));
+  /* the closing picture: the sheet fades into our colour, the sentence is typed, then our name comes in */
+  const end = el("div","rushend"), line = el("p","line"), typed = el("span"), caret = el("i"), brand = el("p","brandline","RoyAcc");
+  end.setAttribute("role","img"); end.setAttribute("aria-label", CLAIM + " RoyAcc");
+  line.append(typed, caret); end.append(line, brand);
+  rush.append(boxEl, cat, end); sec.appendChild(rush);
+  const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  const soft = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); };   // starts and ends very gently
+  let shown = -1;
+  const draw = (t) => {
+    const pos = rushPos(t), speed = t > 0 && t < RUSH_END ? Math.abs(pos - rushPos(Math.max(0, t - .016))) / .016 : 0;   // rows per second
+    const first = Math.max(0, Math.min(BIG_N - 8, Math.floor(pos))), frac = first >= BIG_N - 8 ? 0 : pos - first;
+    if (first !== shown){ shown = first; pool.forEach((row, k) => { const cells = bigRow(first + k); for (let c = 0; c < 7; c++) row.children[c].textContent = first + k < BIG_N ? cells[c] : ""; }); }
+    rowsEl.style.transform = "translateY(" + (-frac * BIG_H).toFixed(1) + "px)";
+    /* near the end the lines melt: more blur, less ink, so the white comes in softly instead of cutting in */
+    const melt = soft((t - MELT_AT) / (FADE_END - MELT_AT));
+    rowsEl.style.filter = speed > 25 ? "blur(" + (Math.min(3.5, Math.log10(speed / 25) * 1.6) + melt * 4).toFixed(1) + "px)" : "none";
+    rowsEl.style.opacity = (1 - .75 * melt).toFixed(3);
+    count.textContent = "row " + nfmt(t >= RUSH_END ? BIG_N : Math.min(BIG_N, first + 1)) + " of " + nfmt(BIG_N);
+    /* the cat arrives when the scrolling speeds up, shakes with the speed, and is gone before the closing picture */
+    const pop = Math.max(0, Math.min(1, (t - CAT_AT) / .25)), sh = Math.min(3.5, Math.max(0, Math.log10(Math.max(1, speed) / 20)));
+    cat.style.opacity = (pop * (1 - soft((t - MELT_AT) / 1.6))).toFixed(2);
+    cat.style.transform = "scale(" + (.6 + .4 * pop + (pop < 1 ? .12 * Math.sin(pop * Math.PI) : 0)).toFixed(3) + ")";
+    cat.firstChild.style.transform = sh > 0 ? "translate(" + ((Math.random() - .5) * sh * 2).toFixed(1) + "px," + ((Math.random() - .5) * sh * 2).toFixed(1) + "px)" : "none";
+    /* the lines are too fast to read by now: everything fades to white */
+    end.style.opacity = soft((t - FADE_AT) / (FADE_END - FADE_AT)).toFixed(3);
+    /* the sentence is typed slowly, stays for a moment and goes away */
+    const n = t < TYPE_AT ? 0 : Math.min(CLAIM.length, Math.floor((t - TYPE_AT) / TYPE_STEP) + 1), text = CLAIM.slice(0, n);
+    if (typed.textContent !== text) typed.textContent = text;
+    line.style.opacity = (1 - ease((t - CLAIM_OUT) / .5)).toFixed(3);
+    caret.style.opacity = t < TYPE_AT ? ease((t - (TYPE_AT - .6)) / .4).toFixed(2) : (n < CLAIM.length || Math.floor(t * 2.5) % 2 ? 1 : 0);
+    /* then our name pops up, large and alone */
+    const u = (t - BRAND_AT) / .5, sc = u <= 0 ? .6 : u < .6 ? .6 + .5 * ease(u / .6) : 1.1 - .1 * ease((u - .6) / .4);
+    brand.style.opacity = ease(u / .3).toFixed(3); brand.style.transform = "scale(" + sc.toFixed(3) + ")";
+  };
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seen = !("IntersectionObserver" in window), t = 0, lastT = 0, done = false;
+  const run = (now) => {
+    if (!sec.isConnected) return;
+    if (seen && !done){ t = Math.min(FILM_END, t + Math.min(.1, (now - lastT) / 1000)); draw(t); if (t >= FILM_END) done = true; }   // plays once and stays on the closing picture
+    lastT = now; requestAnimationFrame(run);
+  };
+  draw(0);
+  if (!still){
+    /* starts only when at least 80% of it is on screen (less if the screen is too small to ever show 80%); pauses when half of it is gone; plays again when you come back to it */
+    if ("IntersectionObserver" in window) new IntersectionObserver((es, ob) => {
+      if (!sec.isConnected){ ob.disconnect(); return; }
+      const e = es[es.length - 1], need = Math.min(.8, .9 * window.innerHeight / Math.max(1, e.boundingClientRect.height));
+      if (e.intersectionRatio >= need){ if (!seen && done){ done = false; t = 0; } seen = true; } else if (e.intersectionRatio < need * .6) seen = false;
+    }, {threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]}).observe(rush);
+    requestAnimationFrame((now) => { lastT = now; requestAnimationFrame(run); });
+  }
+  sec.__draw = draw;
+  if (r.booked && r.secPerLine > 0){
+    const days = r.secPerLine * BIG_N / 3600 / 8;
+    sec.appendChild(el("p","pace","At your pace of " + secs(r.secPerLine) + " per line, a million lines would take about " + nfmt(Math.max(1, Math.round(days))) + " working days of eight hours."));
+  }
+  sec.appendChild(el("p","meta","Invented lines, made up by this page. We do not claim that a real statement has a million lines."));
+  return sec;
+}
+
+/* ---------- result ---------- */
+function tile(v, l, cls){ const t = el("div","card tile" + (cls ? " " + cls : "")); t.append(el("div","v", v), el("div","l", l)); return t; }
+function renderResult(){
+  const r = state.run, box = $("result"); box.textContent = "";
+  const head = el("div"); head.style.display = "grid"; head.style.gap = "6px";
+  head.append(el("p","eyebrow","Your 90 seconds"));
+  const h = el("h1", null, r.booked === 0 ? "Time ran out before the first line." : (r.wrongLines ? "You booked " + r.booked + " of 4 lines. " + r.wrongLines + (r.wrongLines === 1 ? " is wrong." : " are wrong.") : "You booked " + r.booked + " of 4 lines, all correct."));
+  h.style.fontSize = "clamp(26px,3.6vw,40px)"; h.style.fontWeight = "800"; head.appendChild(h); box.appendChild(head);
+
+  const tiles = el("div","tiles");
+  tiles.append(tile(r.booked + " / 4", "lines booked"),
+               tile(r.booked ? secs(r.secPerLine) : "–", "per line"),
+               tile(String(r.wrongLines), r.wrongLines === 1 ? "line with an error" : "lines with an error", r.wrongLines ? "hot" : "good"),
+               tile(money(r.off) + " €", "booked wrong", r.off ? "hot" : "good"));
+  box.appendChild(tiles);
+
+  if (r.booked){
+    const rev = el("section","card review"); rev.appendChild(el("h2", null, "What you booked"));
+    const sc = el("div","scroll"), t = el("table","rev"), th = el("thead"), hr = el("tr");
+    ["Line","Catalog no.","Usage","Month","Amount EUR",""].forEach(x => hr.appendChild(el("th", null, x))); th.appendChild(hr); t.appendChild(th);
+    const tb = el("tbody");
+    state.entries.forEach((e, i) => {
+      const l = LINES[i], c = r.checks[i], tr = el("tr");
+      tr.appendChild(el("td", null, l.title));
+      const cell = (val, ok, right) => { const wrap = el("td"); const v = el("span", ok ? "" : "wrongval", val); wrap.appendChild(v); if (!ok) wrap.appendChild(el("span","fix", right)); return wrap; };
+      tr.append(cell(e.cat, c.catOk, l.cat), cell(e.use, c.useOk, l.code), cell(e.month, c.monthOk, l.month), cell(e.amount, c.amountOk, l.amt));
+      const st = el("td"); st.appendChild(el("span","chip " + (c.wrong ? "bad" : "ok"), c.wrong ? "wrong" : "correct")); tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); sc.appendChild(t); rev.appendChild(sc);
+    rev.appendChild(el("p","hint","Crossed out: what you booked. In red: what the books needed. Copied the wrong thing? Nobody told you."));
+    box.appendChild(rev);
+  }
+
+  box.appendChild(millionCard(r));
+
+  const eng = el("section","card review");
+  eng.appendChild(el("h2", null, "Our goal: nobody looks this up by hand"));
+  eng.appendChild(el("p", null, "The code list should live in the software, not next to the keyboard. This is what our engine does with a statement like this today, and what it does not do yet."));
+  const ul = el("ul","status");
+  [["ok","Built","It reads the Excel or CSV file as it arrives."],
+   ["ok","Built","It reads the month 202603 as March 2026, once the sender's format is set up."],
+   ["ok","Built","It compares every song ID with your own list and flags the ones it can't find."],
+   ["ok","Built","A value it can't read, like △7.38, is flagged. It never guesses."],
+   ["open","Not built","Translating the sender's codes into yours and booking the lines. That is the Book it step. For it we need the accounting system's import template."]
+  ].forEach(([k, chip, text]) => { const li = el("li"); li.append(el("span","chip " + k, chip), el("span", null, text)); ul.appendChild(li); });
+  eng.appendChild(ul); box.appendChild(eng);
+
+  const end = el("section","card review");
+  end.appendChild(el("h2", null, "Would you let software check this for you?"));
+  end.appendChild(el("p", null, "A real statement has more than four lines and a longer code list, and it comes back every month or quarter."));
+  const again = el("button","btn primary big","Next visitor"); again.type = "button"; again.style.justifySelf = "start"; again.addEventListener("click", reset);
+  end.appendChild(again); box.appendChild(end);
+  renderBoard();
+}
+
+/* ---------- scoreboard: shared booth data when available, this device otherwise ---------- */
+const LS = "royacc-retyping-runs-v2";
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+let localRuns = [], sharedRuns = null, runsRef = null, canWrite = false, lastLocalId = null, lastDocId = null;
+try { const raw = JSON.parse(localStorage.getItem(LS) || "[]"); if (Array.isArray(raw)) localRuns = raw; } catch (e) {}
+function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(localRuns.slice(-500))); } catch (e) {} }
+function cleanRun(d){
+  if (!d || typeof d !== "object" || typeof d.day !== "string") return null;
+  const booked = Number(d.booked), wrongLines = Number(d.wrongLines), secPerLine = Number(d.secPerLine), off = Number(d.off);
+  if (!Number.isInteger(booked) || booked < 0 || booked > 4 || !Number.isInteger(wrongLines) || wrongLines < 0 || wrongLines > 4) return null;
+  if (!Number.isFinite(secPerLine) || secPerLine < 0 || secPerLine > 90 || !Number.isFinite(off) || off < 0) return null;
+  return {booked, wrongLines, secPerLine, off, day:d.day};
+}
+function recordRun(r){
+  const run = {booked:r.booked, wrongLines:r.wrongLines, secPerLine:Math.round(r.secPerLine * 10) / 10, off:Math.round(r.off * 100) / 100, day:today(), at:new Date().toISOString()};
+  lastLocalId = "r" + Date.now() + Math.random().toString(36).slice(2,7); lastDocId = null;
+  localRuns.push(Object.assign({lid:lastLocalId}, run)); saveLocal();
+  if (runsRef && canWrite){ const ref = runsRef.doc(); lastDocId = ref.id; ref.set(run).catch(() => { canWrite = false; lastDocId = null; renderBoard(); }); }
+  renderBoard();
+}
+function removeLastRun(){
+  localRuns = localRuns.filter(p => p.lid !== lastLocalId); saveLocal();
+  if (runsRef && lastDocId) runsRef.doc(lastDocId).delete().catch(() => {});
+  lastDocId = null; lastLocalId = null; state.removed = true; renderBoard();
+}
+function renderBoard(){
+  const box = $("board"); box.textContent = "";
+  const shared = sharedRuns !== null;
+  const list = (shared ? sharedRuns : localRuns).map(cleanRun).filter(p => p && p.day === today());
+  const head = el("div","board-head");
+  head.append(el("h2", null, "Expo visitors today"), el("span","meta", shared ? "runs at our stand" : "runs on this device"));
+  box.appendChild(head);
+  if (!list.length){ box.appendChild(el("p","empty","No runs yet today. Yours would be the first data point.")); return; }
+  const n = list.length, lines = list.reduce((a, p) => a + p.booked, 0);
+  const withLines = list.filter(p => p.booked > 0);
+  const avg = withLines.length ? withLines.reduce((a, p) => a + p.secPerLine, 0) / withLines.length : 0;
+  const errRuns = list.filter(p => p.wrongLines > 0).length, wrong = list.reduce((a, p) => a + p.wrongLines, 0), off = list.reduce((a, p) => a + p.off, 0);
+  const tiles = el("div","tiles");
+  tiles.append(tile(String(n), n === 1 ? "run" : "runs"), tile(withLines.length ? secs(avg) : "–", "per line, on average"),
+               tile(wrong + " of " + lines, "booked lines with an error"), tile(errRuns + " of " + n, "runs with at least one error"), tile(money(off) + " €", "booked wrong in total"));
+  box.appendChild(tiles);
+  box.appendChild(el("p","meta","The sheet is invented. Each run adds one data point."));
+  if (state.phase === "done" && lastLocalId){
+    const b = el("button","linkish","Test run? Remove it from today's numbers"); b.type = "button"; b.addEventListener("click", removeLastRun);
+    const p = el("p","meta"); p.appendChild(b); box.appendChild(p);
+  }
+}
+async function connectBoard(){
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const db = await window.claude.use("db");
+    if (!db) return;
+    runsRef = db.collection("runs2"); canWrite = true;
+    try { const user = await window.claude.use("user"); if (user && typeof user.can === "function"){ const ok = await user.can("data.write"); if (ok === false) canWrite = false; } } catch (e) {}
+    runsRef.limit(1000).onSnapshot(
+      (snap) => { sharedRuns = snap.docs.map(d => d.data()); renderBoard(); },
+      () => { sharedRuns = null; runsRef = null; canWrite = false; renderBoard(); }
+    );
+  } catch (e) {}
+}
+
+/* ---------- views ---------- */
+const VIEWS = ["test","team"];
+function route(){
+  const h = (location.hash || "").replace("#","");
+  const v = VIEWS.includes(h) ? h : "test";
+  document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== v; });
+  document.querySelectorAll("nav a").forEach(a => { a.dataset.v === v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"); });
+  if (VIEWS.includes(h)) window.scrollTo(0, 0);
+}
+
+buildStatement(); paintBooked(); paintRows(); show("intro"); renderBoard();
+$("start").addEventListener("click", start);
+$("start2").addEventListener("click", start);
+$("entryform").addEventListener("submit", (e) => { e.preventDefault(); });
+$("bookbtn").addEventListener("click", book);
+inputs.forEach((inp, i) => {
+  inp.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (i < inputs.length - 1) inputs[i + 1].focus(); else book();
+  });
+  inp.addEventListener("input", () => inp.classList.remove("need"));
+});
+let active = 0;
+inputs.forEach((inp, i) => inp.addEventListener("focus", () => { active = i; }));
+document.addEventListener("click", (e) => {
+  if (state.phase !== "play") return;
+  const td = e.target.closest && e.target.closest("table.stmt td");
+  if (!td) return;
+  const field = inputs[active] || inputs[0];
+  field.value = td.textContent.trim(); field.classList.remove("need");
+  td.classList.remove("copied"); void td.offsetWidth; td.classList.add("copied");
+  const label = field.closest(".fld").querySelector("label").textContent;
+  $("hint").textContent = "Copied into " + label + ". Check it before you book."; $("hint").className = "hint";
+  if (active < inputs.length - 1){ active += 1; inputs[active].focus(); } else { field.focus(); }
+});
+window.addEventListener("resize", fitBar); fitBar();
+window.addEventListener("hashchange", route); route();
+connectBoard();
+})();
+</script>
+<script>
+/* ---------- the how-to film: an animation drawn by the page itself, no video file ---------- */
+(function(){
+  "use strict";
+  var box = document.getElementById("film"); if (!box) return;
+  var stage = document.getElementById("filmstage"), world = document.getElementById("filmworld");
+  var btn = document.getElementById("filmbtn"), seek = document.getElementById("filmseek"), timeEl = document.getElementById("filmtime"), fullBtn = document.getElementById("filmfull"), back = document.getElementById("filmback"), closeBtn = document.getElementById("filmclose"), turnBtn = document.getElementById("filmturn"), bar = document.getElementById("filmbar"), cover = document.getElementById("filmcover");
+  var W = 1280, H = 720, BAND = 124, CY = (H - BAND) / 2, TOTAL = 43;
+  var T = { title: 2.6, s1: 6.4, s2: 15.4, s3: 23.4, s4: 30.0, book: 34.8, end: 38.6 };
+  var FLY = 1.0, bookAt = 36.0, typing = { t0: 27.3, step: 0.27, text: "2026-03" };
+  var built = false, G = null, t = 0, playing = false, last = 0, raf = 0, userPaused = false, autoPaused = false, started = false, full = false, turned = false;
+  var el = {}, inputs = [], rows = [], hint, booked, bookBtn;
+
+  function mk(cls, html, parent){ var d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; (parent || world).appendChild(d); return d; }
+
+  /* the film shows copies of the real statement, code list and ledger of this page */
+  function build(){
+    if (built) return true;
+    var src = [".stmt-pane", ".code-pane", ".books-pane"].map(function(s){ return document.querySelector("#work " + s); });
+    if (src.some(function(x){ return !x; })) return false;
+    src.forEach(function(s){
+      var c = s.cloneNode(true);
+      [c].concat([].slice.call(c.querySelectorAll("*"))).forEach(function(n){ n.removeAttribute("id"); n.removeAttribute("for"); n.removeAttribute("data-step"); n.removeAttribute("role"); n.removeAttribute("aria-label"); });
+      world.appendChild(c);
+    });
+    [].forEach.call(world.querySelectorAll(".exnote,.miniclock"), function(n){ n.remove(); });
+    rows = [].slice.call(world.querySelectorAll(".stmt-pane tbody tr"));
+    rows.forEach(function(r, i){ r.className = i === 0 ? "now" : ""; });
+    inputs = [].slice.call(world.querySelectorAll(".books-pane input"));
+    inputs.forEach(function(i){ i.disabled = false; i.readOnly = true; i.tabIndex = -1; i.value = ""; i.classList.remove("need"); });
+    var form = world.querySelector("form"); if (form) form.classList.remove("off");
+    hint = world.querySelector(".hint"); booked = world.querySelector(".booked"); booked.innerHTML = "";
+    bookBtn = world.querySelector(".books-pane button"); bookBtn.disabled = false; bookBtn.tabIndex = -1;
+    el.ring = mk("f-ring"); el.strike = mk("f-strike"); el.chip = mk("f-chip"); el.pulse = mk("f-pulse");
+    el.tags = [mk("f-tag", "<b>1</b>Statement from the sender"), mk("f-tag", "<b>2</b>Your code list"), mk("f-tag", "<b>3</b>Your ledger")];
+    el.cursor = mk("f-cursor", '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M3 2 L3 29 L10 23 L15 35 L20 33 L15 21 L25 21 Z" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/></svg>');
+    el.band = mk("f-band", '<span class="f-step"></span><span class="f-text"></span>', stage);
+    el.card1 = mk("f-card", '<span class="k">RoyAcc retyping test · example</span><h3>How to book<br>one line</h3><p>Row 2 of the statement, step by step.</p>', stage);
+    el.card2 = mk("f-card", '<span class="k">Now you</span><h3>4 lines.<br>90 seconds.</h3><p>Careful: some values are traps.<br><em>A copied mistake is still a mistake.</em></p>', stage);
+    built = true; return true;
+  }
+
+  /* positions inside the film, measured with the camera at rest */
+  function scaleNow(){ return stage.getBoundingClientRect().width / W || 1; }
+  function rect(node){
+    var s = scaleNow(), b = world.getBoundingClientRect(), r = node.getBoundingClientRect();
+    var x = (r.left - b.left) / s, y = (r.top - b.top) / s, w = r.width / s, h = r.height / s;
+    return { x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 };
+  }
+  var btnCache = {};
+  function btnRect(){
+    var key = hint.textContent + "|" + (booked.firstChild ? 1 : 0);
+    if (!btnCache[key]){ var tr = world.style.transform; world.style.transform = "none"; btnCache[key] = straight(function(){ return rect(bookBtn); }); world.style.transform = tr; }
+    return btnCache[key];
+  }
+  function pad(r, p){ return [r.x - p, r.y - p, r.w + 2 * p, r.h + 2 * p]; }
+  /* in full screen on an upright phone the film is turned by 90 degrees; positions are measured without that turn */
+  function straight(fn){ var tr = box.style.transform; if (full) box.style.transform = "translate(-50%,-50%)"; try { return fn(); } finally { box.style.transform = tr; } }
+  function measure(){ return straight(measure0); }
+  function measure0(){
+    if (!box.offsetWidth) return false;
+    world.style.transform = "none"; btnCache = {};
+    var ex = rows[0].children, tables = world.querySelectorAll(".code-pane table");
+    var songRow = tables[0].querySelector("tbody tr").children;
+    var useTr = [].slice.call(tables[1].querySelectorAll("tbody tr")).filter(function(tr){ return tr.children[0].textContent.trim() === "U-07"; })[0];
+    var g = {
+      stmt: rect(world.querySelector(".stmt-pane")), books: rect(world.querySelector(".books-pane")), code: rect(world.querySelector(".code-pane")),
+      row: rect(rows[0]), isrc: rect(ex[2]), use: rect(ex[3]), period: rect(ex[4]), jpy: rect(ex[5]), eur: rect(ex[6]),
+      cIsrc: rect(songRow[2]), cCat: rect(songRow[0]), cSongs: rect(tables[0]),
+      uRow: rect(useTr), uCode: rect(useTr.children[2]), uTable: rect(tables[1]),
+      f: inputs.map(rect), fields: rect(world.querySelector(".fields"))
+    };
+    var all = { x: Math.min(g.stmt.x, g.books.x), y: Math.min(g.stmt.y, g.code.y), r: g.code.x + g.code.w, b: Math.max(g.books.y + g.books.h, g.code.y + g.code.h) };
+    var kAll = Math.min((W - 90) / (all.r - all.x), (H - BAND - 70) / (all.b - all.y));
+    var cam = {
+      all: [(all.x + all.r) / 2, (all.y + all.b) / 2 - 8, kAll],
+      row: [g.row.cx, g.row.cy - 14, Math.min(1.95, (W - 70) / g.row.w)],
+      songs: [g.cSongs.cx, g.cCat.cy + 24, (W - 70) / g.cSongs.w],
+      uses: [g.uTable.cx, g.uRow.cy, (W - 70) / g.cSongs.w],
+      amt: [(g.jpy.cx + g.eur.cx) / 2 - 20, g.eur.cy - 4, 2.7],
+      ledgerLow: [g.fields.cx, g.fields.cy + 70, Math.min(1.8, (W - 90) / g.fields.w)]
+    };
+    function cell(c){ return [c.cx, c.cy - 4, 3.0]; }
+    function field(i){ return [g.f[i].cx, g.f[i].cy + 4, 2.7]; }
+    g.camKeys = [
+      [0, cam.all], [7.4, cam.row], [8.8, cell(g.isrc)], [11.0, cam.songs], [14.1, field(0)],
+      [16.4, cam.row], [17.6, cell(g.use)], [19.4, cam.uses], [22.1, field(1)],
+      [24.4, cam.row], [25.5, cell(g.period)], [27.0, field(2)],
+      [31.0, cam.row], [32.0, cam.amt], [33.7, field(3)], [35.8, cam.ledgerLow], [38.9, cam.all]
+    ];
+    g.ringKeys = [
+      [7.7, pad(g.isrc, 2)], [11.2, pad(g.cIsrc, 2)], [12.4, pad(g.cCat, 2)],
+      [16.7, pad(g.use, 2)], [19.6, pad(g.uRow, 1)], [20.7, pad(g.uCode, 2)],
+      [24.7, pad(g.period, 2)], [31.2, pad(g.eur, 2)]
+    ];
+    g.flights = [
+      { t: 13.1, from: g.cCat, to: 0, text: "NL-014" },
+      { t: 21.1, from: g.uCode, to: 1, text: "STR" },
+      { t: 32.7, from: g.eur, to: 3, text: "199.32" }
+    ];
+    G = g; return true;
+  }
+
+  var ringOn = [[7.5, 14.1], [16.5, 22.1], [24.5, 26.2], [31.0, 33.7]];
+  var curOn = [[12.0, 13.9], [20.2, 21.9], [31.8, 33.4], [34.9, 37.9]];
+  var clicks = [13.1, 21.1, 32.7, bookAt];
+  var caps = [
+    [T.title, T.s1, "The job", "Read the statement. <em>Translate</em> with the code list. Book it."],
+    [T.s1, 10.0, "Step 1 · Song", "Look at the <em>ISRC</em>, not the title."],
+    [10.0, 12.2, "Step 1 · Song", "Find the same ISRC in your code list."],
+    [12.2, T.s2, "Step 1 · Song", "Take your catalog number: <em>NL-014</em>. Click it."],
+    [T.s2, 18.9, "Step 2 · Usage", "<em>U-07</em> is the sender's code, not yours."],
+    [18.9, T.s3, "Step 2 · Usage", "U-07 means Streaming. Your code: <em>STR</em>."],
+    [T.s3, 26.4, "Step 3 · Month", "The sender writes <em>202603</em>."],
+    [26.4, T.s4, "Step 3 · Month", "No look-up. Type it with a hyphen: <em>2026-03</em>."],
+    [T.s4, T.book, "Step 4 · Amount", "Take the <em>EUR</em> amount, not the JPY one."],
+    [T.book, T.end, "Book it", "Press <em>Book this line</em>. It is in your books."]
+  ];
+
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function ease(u){ u = clamp(u, 0, 1); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function prog(x, a, b){ return ease((x - a) / (b - a)); }
+  function lerp(a, b, u){ return a + (b - a) * u; }
+  function mix(a, b, u){ return a.map(function(v, i){ return lerp(v, b[i], u); }); }
+  function track(keys, x, dur){
+    var cur = keys[0][1];
+    for (var i = 1; i < keys.length; i++){
+      if (x >= keys[i][0]) { cur = keys[i][1]; continue; }
+      if (x > keys[i][0] - dur) return mix(cur, keys[i][1], prog(x, keys[i][0] - dur, keys[i][0]));
+      break;
+    }
+    return cur;
+  }
+  function within(x, spans, fade){ var o = 0; spans.forEach(function(s){ o = Math.max(o, clamp((x - s[0]) / fade, 0, 1) * clamp((s[1] - x) / fade, 0, 1)); }); return o; }
+  function put(node, r){ node.style.left = r[0] + "px"; node.style.top = r[1] + "px"; node.style.width = r[2] + "px"; node.style.height = r[3] + "px"; }
+  function P(r, dx, dy){ return [r.cx + (dx || 0), r.cy + (dy || 0)]; }
+
+  function render(x){
+    var g = G; if (!g) return;
+    /* camera */
+    var c = track(g.camKeys, x, 1.0), k = c[2];
+    world.style.transform = "translate(" + (W / 2 - c[0] * k).toFixed(2) + "px," + (CY - c[1] * k).toFixed(2) + "px) scale(" + k.toFixed(4) + ")";
+    /* title and end card */
+    el.card1.style.opacity = 1 - prog(x, T.title - 0.5, T.title + 0.1); el.card1.style.display = x < T.title + 0.1 ? "grid" : "none";
+    el.card2.style.opacity = prog(x, T.end, T.end + 0.6); el.card2.style.display = x > T.end ? "grid" : "none";
+    /* labels in the overview */
+    var tagO = within(x, [[T.title + 0.3, T.s1 + 0.3]], 0.35);
+    [[g.stmt, 0], [g.code, 0.45], [g.books, 0.9]].forEach(function(p, i){
+      var r = p[0], n = el.tags[i];
+      n.style.opacity = Math.min(tagO, clamp((x - (T.title + 0.3 + p[1])) / 0.3, 0, 1));
+      if (i === 1){ n.style.left = (r.x + 14) + "px"; n.style.top = (r.y - 16) + "px"; }
+      else { n.style.left = r.x + "px"; n.style.top = r.y + "px"; n.style.width = r.w + "px"; n.style.height = "35px"; }
+    });
+    /* ring and the crossed-out JPY amount */
+    put(el.ring, track(g.ringKeys, x, 0.55)); el.ring.style.opacity = within(x, ringOn, 0.25);
+    var so = within(x, [[31.5, 33.9]], 0.25);
+    el.strike.style.opacity = so; el.strike.style.left = (g.jpy.x + 8) + "px"; el.strike.style.top = (g.jpy.cy - 2) + "px"; el.strike.style.width = ((g.jpy.w - 16) * prog(x, 31.5, 31.9)) + "px";
+    /* values in the ledger */
+    var v = ["", "", "", ""];
+    g.flights.forEach(function(f){ if (x >= f.t + FLY && x < bookAt) v[f.to] = f.text; });
+    if (x < bookAt) v[2] = typing.text.slice(0, clamp(Math.floor((x - typing.t0) / typing.step) + 1, 0, typing.text.length));
+    var active = x < 14.15 ? 0 : x < 22.15 ? 1 : x < 29.5 ? 2 : x < bookAt ? 3 : 0;
+    inputs.forEach(function(inp, i){
+      if (inp.value !== v[i]) inp.value = v[i];
+      inp.style.outline = x > T.title && i === active ? "2px solid #3A43C4" : "none";
+      var fl = g.flights.filter(function(f){ return f.to === i; })[0];
+      var a = fl ? fl.t + FLY : (i === 2 ? typing.t0 + typing.step * 7 : -9);
+      inp.classList.toggle("f-flash", x >= a + 0.1 && x < a + 0.8);
+    });
+    var ht = x >= bookAt ? "Booked. Next line."
+      : x >= 32.7 + FLY ? "Copied into Amount EUR. Check it before you book."
+      : x >= 21.1 + FLY ? "Copied into Usage. Check it before you book."
+      : x >= 13.1 + FLY ? "Copied into Catalog no. Check it before you book."
+      : "Click a value to copy it into the marked field, or type. Enter moves on.";
+    if (hint.textContent !== ht) hint.textContent = ht;
+    /* the value that flies into the ledger */
+    var chipO = 0;
+    g.flights.forEach(function(f){
+      if (x >= f.t && x < f.t + FLY){
+        var u = prog(x, f.t, f.t + FLY), to = g.f[f.to];
+        el.chip.textContent = f.text; chipO = 1;
+        el.chip.style.left = lerp(f.from.x, to.x + 8, u) + "px"; el.chip.style.top = (lerp(f.from.y, to.y + 6, u) - Math.sin(u * Math.PI) * 26) + "px";
+      }
+    });
+    el.chip.style.opacity = chipO;
+    /* the booked line */
+    if (x >= bookAt){
+      if (!booked.firstChild) booked.innerHTML = '<div class="entry"><span>NL-014</span><span>STR</span><span>2026-03</span><span class="r">199.32</span></div>';
+      booked.firstChild.style.background = x < bookAt + 1.5 ? "#FFE98A" : "transparent";
+      booked.firstChild.style.opacity = prog(x, bookAt, bookAt + 0.3);
+    } else if (booked.firstChild) booked.innerHTML = "";
+    /* pointer and click */
+    var b = x > 34 ? btnRect() : null, cur = [
+      [12.0, P(g.cCat, 70, 50)], [13.0, P(g.cCat, 4, 4)], [14.4, P(g.cCat, 4, 4)],
+      [20.2, P(g.uCode, -60, 46)], [21.0, P(g.uCode, 2, 4)], [22.4, P(g.uCode, 2, 4)],
+      [31.8, P(g.eur, -70, 44)], [32.6, P(g.eur, 6, 4)], [33.6, P(g.eur, 6, 4)]
+    ];
+    if (b) cur.push([34.9, P(b, 130, 30)], [35.9, P(b, 10, 4)], [38.0, P(b, 10, 4)]);
+    var p = track(cur, x, 0.8);
+    el.cursor.style.left = p[0] + "px"; el.cursor.style.top = p[1] + "px"; el.cursor.style.transform = "scale(" + (1.15 / k).toFixed(3) + ")";
+    el.cursor.style.opacity = within(x, curOn, 0.2);
+    var pu = 0, pr = 0; clicks.forEach(function(ct){ if (x >= ct && x < ct + 0.5){ var u = (x - ct) / 0.5; pu = 1 - u; pr = 6 + 22 * u; } });
+    el.pulse.style.opacity = pu; el.pulse.style.left = (p[0] - pr) + "px"; el.pulse.style.top = (p[1] - pr) + "px"; el.pulse.style.width = el.pulse.style.height = (2 * pr) + "px";
+    bookBtn.style.filter = x >= bookAt && x < bookAt + 0.25 ? "brightness(.85)" : "none";
+    /* caption */
+    var cap = null; caps.forEach(function(q){ if (x >= q[0] && x < q[1]) cap = q; });
+    el.band.style.opacity = x < T.title - 0.4 || x > T.end + 0.5 ? 0 : 1;
+    if (cap){ el.band.firstChild.textContent = cap[2]; el.band.lastChild.innerHTML = cap[3]; el.band.lastChild.style.opacity = clamp((x - cap[0]) / 0.25, 0, 1); }
+  }
+
+  /* ---------- player ---------- */
+  function fit(){ stage.style.transform = "scale(" + (box.clientWidth / W) + ")"; }
+  function fmt(s){ s = Math.floor(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function ui(){
+    var ended = t >= TOTAL;
+    btn.textContent = playing ? "Pause" : ended ? "Play again" : started ? "Continue" : "Play";
+    seek.value = t; timeEl.textContent = fmt(t) + " / " + fmt(TOTAL);
+    cover.hidden = playing || (started && !ended);
+    cover.textContent = ended ? "↻" : "▶";
+  }
+  function ready(){ if (!build()) return false; fit(); if (!G && !measure()) return false; return true; }
+  function frame(now){
+    if (!playing) return;
+    t += Math.min(0.1, (now - last) / 1000); last = now;
+    if (t >= TOTAL){ t = TOTAL; playing = false; }
+    render(t); ui();
+    if (playing) raf = requestAnimationFrame(frame);
+  }
+  function play(){
+    if (playing || !ready()) return;
+    if (t >= TOTAL) t = 0;
+    measure(); started = true; playing = true; last = performance.now(); render(t); ui(); raf = requestAnimationFrame(frame);
+  }
+  function pause(){ if (!playing) return; playing = false; cancelAnimationFrame(raf); ui(); }
+  function toggle(){ if (playing){ userPaused = true; pause(); } else { userPaused = false; play(); } }
+
+  btn.addEventListener("click", toggle);
+  box.addEventListener("click", toggle);
+  seek.addEventListener("input", function(){ if (!ready()) return; started = true; t = Number(seek.value); render(t); ui(); });
+  /* full screen: the film covers the whole screen; on an upright phone it is turned so that it fills the long side */
+  function sizeFull(){
+    if (!full) return;
+    var vv = window.visualViewport, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+    var long = turned ? vh : vw, short = turned ? vw : vh;
+    var w = Math.min(long, short * 16 / 9);
+    box.style.width = w + "px"; box.style.height = (w * 9 / 16) + "px";
+    box.style.transform = "translate(-50%,-50%)" + (turned ? " rotate(90deg)" : "");
+    fit();
+  }
+  /* full screen always starts the normal way round, on a phone and on a computer. The Turn button turns it sideways by hand. */
+  function openFull(){
+    if (full || !ready()) return;
+    full = true; turned = false; box.classList.add("full"); back.hidden = false; bar.hidden = false; document.documentElement.classList.add("filmfull");
+    sizeFull(); measure(); render(t);
+    var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (rq){ try { var pr = rq.call(d); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
+    userPaused = false; play();
+  }
+  function closeFull(){
+    if (!full) return;
+    full = false; turned = false; box.classList.remove("full"); back.hidden = true; bar.hidden = true; document.documentElement.classList.remove("filmfull");
+    box.style.width = ""; box.style.height = ""; box.style.transform = "";
+    var fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fe && ex){ try { var pr = ex.call(document); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} }
+    fit(); if (G){ measure(); render(t); }
+  }
+  if (fullBtn) fullBtn.addEventListener("click", openFull);
+  if (closeBtn) closeBtn.addEventListener("click", closeFull);
+  if (turnBtn) turnBtn.addEventListener("click", function(){ if (!full) return; turned = !turned; sizeFull(); measure(); render(t); });
+  if (back) back.addEventListener("click", closeFull);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeFull(); });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function(ev){ document.addEventListener(ev, function(){ if (full && !(document.fullscreenElement || document.webkitFullscreenElement)) { if (wasFs) closeFull(); } wasFs = !!(document.fullscreenElement || document.webkitFullscreenElement); if (full) setTimeout(sizeFull, 60); }); });
+  var wasFs = false;
+  window.addEventListener("resize", function(){ if (built){ if (full) sizeFull(); else fit(); } });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", function(){ if (full) sizeFull(); });
+  window.addEventListener("orientationchange", function(){ if (full) setTimeout(function(){ turned = false; sizeFull(); measure(); render(t); }, 250); });
+  ["start", "start2"].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener("click", function(){ autoPaused = false; userPaused = true; pause(); }); });
+  /* plays by itself once it is on screen, stops when it leaves the screen */
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.intersectionRatio >= 0.8){ if (!still && !userPaused && !playing && (autoPaused || !started)){ autoPaused = false; play(); } }
+        else if (e.intersectionRatio < 0.4 && playing && !full){ autoPaused = true; pause(); }
+      });
+    }, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }).observe(box);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (G) { measure(); render(t); } });
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(box);
+  build(); fit(); seek.max = TOTAL; ui();
+  window.__film = { play: play, pause: pause, openFull: openFull, closeFull: closeFull, seek: function(x){ if (!ready()) return false; started = true; t = x; render(t); ui(); return true; }, state: function(){ return { t: t, playing: playing, built: built, measured: !!G }; } };
+})();
+</script>
+</body>
+</html>
